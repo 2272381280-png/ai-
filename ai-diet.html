@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI膳食管家 - 智能家庭饮食管理</title>
+    <link rel="stylesheet" href="ai-diet-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <span>AI膳食管家</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="assistantBtn" onclick="switchPage('assistantPage')" title="AI助手">
+                    <i class="fas fa-comments"></i>
+                </button>
+                <button class="icon-btn" id="notificationBtn" onclick="showNotificationModal()" title="消息通知">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+                <button class="icon-btn" id="profileBtn" onclick="showProfileModal()" title="个人信息">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="main-container">
+        <!-- 首页 -->
+        <section class="page active" id="homePage">
+            <!-- 欢迎横幅 -->
+            <div class="welcome-banner">
+                <div class="banner-background">
+                    <div class="banner-pattern"></div>
+                    <div class="banner-decoration">
+                        <div class="decoration-circle circle-1"></div>
+                        <div class="decoration-circle circle-2"></div>
+                        <div class="decoration-circle circle-3"></div>
+                    </div>
+                </div>
+                <div class="banner-content">
+                    <div class="banner-greeting">
+                        <div class="greeting-time" id="greetingTime">早上好</div>
+                        <h1 id="userGreeting">欢迎回来！</h1>
+                        <p class="greeting-subtitle">让AI为您规划健康饮食</p>
+                    </div>
+                    <div class="banner-stats">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="todayMeals">0</div>
+                                <div class="stat-label">今日餐次</div>
+                            </div>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="weekMeals">21</div>
+                                <div class="stat-label">本周记录</div>
+                            </div>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="nutritionScore">85</div>
+                                <div class="stat-label">营养评分</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="banner-actions">
+                        <button class="btn-banner-primary" onclick="switchPage('recommendPage')">
+                            <i class="fas fa-sparkles"></i> 查看推荐
+                        </button>
+                        <button class="btn-banner-secondary" onclick="switchPage('dietPage')">
+                            <i class="fas fa-plus"></i> 添加菜品
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 快捷功能卡片 -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="switchPage('dietPage')">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>膳食管理</h3>
+                    <p>查看本周菜单</p>
+                </div>
+                <div class="action-card" onclick="switchPage('shoppingPage')">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <h3>购物清单</h3>
+                    <p>共享采购</p>
+                </div>
+                <div class="action-card" onclick="switchPage('recommendPage')">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>智能推荐</h3>
+                    <p>AI菜谱推荐</p>
+                </div>
+                <div class="action-card" onclick="switchPage('healthPage')">
+                    <div class="action-icon" style="background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>健康报告</h3>
+                    <p>饮食分析</p>
+                </div>
+            </div>
+
+            <!-- AI助手快捷入口 -->
+            <div class="assistant-quick-entry" onclick="switchPage('assistantPage')">
+                <div class="assistant-entry-content">
+                    <div class="assistant-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="assistant-entry-text">
+                        <h3>AI智能助手</h3>
+                        <p>随时为您解答膳食、营养、健康问题</p>
+                    </div>
+                    <div class="assistant-entry-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 今日推荐 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-fire"></i> 今日推荐</h2>
+                    <a href="javascript:void(0)" onclick="switchPage('recommendPage')" class="more-link">更多 <i class="fas fa-chevron-right"></i></a>
+                </div>
+                <div class="recipe-list" id="todayRecipes">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 本周营养概览 -->
+            <div class="section">
+                <div class="section-header">
+                    <h2><i class="fas fa-apple-alt"></i> 本周营养概览</h2>
+                </div>
+                <div class="nutrition-overview">
+                    <div class="nutrition-item">
+                        <div class="nutrition-icon" style="background: #ff8c42;">
+                            <i class="fas fa-drumstick-bite"></i>
+                        </div>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">蛋白质</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 85%; background: #ff8c42;"></div>
+                            </div>
+                            <span class="nutrition-value">85%</span>
+                        </div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-icon" style="background: #ff6b35;">
+                            <i class="fas fa-bread-slice"></i>
+                        </div>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">碳水化合物</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 72%; background: #ff6b35;"></div>
+                            </div>
+                            <span class="nutrition-value">72%</span>
+                        </div>
+                    </div>
+                    <div class="nutrition-item">
+                        <div class="nutrition-icon" style="background: #ff8c42;">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <div class="nutrition-info">
+                            <span class="nutrition-label">维生素</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 68%; background: #ff8c42;"></div>
+                            </div>
+                            <span class="nutrition-value">68%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 膳食管理页面 -->
+        <section class="page" id="dietPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="switchPage('homePage')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>膳食管理</h2>
+                <button class="add-btn" onclick="showAddMealModal()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+
+            <div class="date-selector-container">
+                <div class="date-selector-tabs">
+                    <button class="date-tab active" onclick="switchDateView('week')" data-view="week">
+                        <i class="fas fa-calendar-week"></i> 周视图
+                    </button>
+                    <button class="date-tab" onclick="switchDateView('day')" data-view="day">
+                        <i class="fas fa-calendar-day"></i> 日视图
+                    </button>
+                </div>
+                <div class="week-selector" id="weekSelector">
+                    <button class="week-nav" onclick="changeWeek(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="week-display" id="weekDisplay">本周</div>
+                    <button class="week-nav" onclick="changeWeek(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="day-selector" id="daySelector" style="display: none;">
+                    <input type="date" class="day-picker" id="dayPicker" onchange="changeSelectedDay(this.value)">
+                    <button class="btn-today" onclick="goToToday()">
+                        <i class="fas fa-calendar-check"></i> 今天
+                    </button>
+                </div>
+            </div>
+
+            <div class="meal-calendar" id="mealCalendar">
+                <!-- 动态生成 -->
+            </div>
+
+            <div class="nutrition-summary">
+                <h3><i class="fas fa-chart-pie"></i> 本周营养汇总</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-label">总卡路里</span>
+                        <span class="summary-value">12,450</span>
+                        <span class="summary-unit">kcal</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">蛋白质</span>
+                        <span class="summary-value">425</span>
+                        <span class="summary-unit">g</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">碳水化合物</span>
+                        <span class="summary-value">1,280</span>
+                        <span class="summary-unit">g</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">脂肪</span>
+                        <span class="summary-value">320</span>
+                        <span class="summary-unit">g</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 共享购物清单页面 -->
+        <section class="page" id="shoppingPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="switchPage('homePage')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>共享购物清单</h2>
+                <button class="add-btn" onclick="showAddItemModal()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="shopping-stats">
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%);">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-value" id="totalItems">0</div>
+                        <div class="stat-card-label">总数量</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-value" id="completedItems">0</div>
+                        <div class="stat-card-label">已完成</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-card-content">
+                        <div class="stat-card-value" id="pendingItems">0</div>
+                        <div class="stat-card-label">待采购</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 筛选和排序 -->
+            <div class="shopping-filters">
+                <div class="filter-section">
+                    <div class="filter-label">
+                        <i class="fas fa-users"></i> 成员筛选
+                    </div>
+                    <div class="family-members">
+                        <div class="member-tag active" onclick="filterByMember('all')">
+                            <i class="fas fa-users"></i> 全部
+                        </div>
+                        <div class="member-tag" onclick="filterByMember('我')">
+                            <i class="fas fa-user"></i> 我
+                        </div>
+                        <div class="member-tag" onclick="filterByMember('妈妈')">
+                            <i class="fas fa-user"></i> 妈妈
+                        </div>
+                        <div class="member-tag" onclick="filterByMember('爸爸')">
+                            <i class="fas fa-user"></i> 爸爸
+                        </div>
+                    </div>
+                </div>
+                <div class="filter-section">
+                    <div class="filter-label">
+                        <i class="fas fa-sort"></i> 排序方式
+                    </div>
+                    <div class="sort-options">
+                        <button class="sort-btn active" onclick="sortShoppingList('priority')">
+                            <i class="fas fa-flag"></i> 优先级
+                        </button>
+                        <button class="sort-btn" onclick="sortShoppingList('name')">
+                            <i class="fas fa-sort-alpha-down"></i> 名称
+                        </button>
+                        <button class="sort-btn" onclick="sortShoppingList('member')">
+                            <i class="fas fa-user-friends"></i> 成员
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 购物清单 -->
+            <div class="shopping-list-container">
+                <div class="list-header">
+                    <h3 id="listTitle">全部商品</h3>
+                    <button class="btn-clear-completed" onclick="clearCompletedItems()" id="clearCompletedBtn" style="display: none;">
+                        <i class="fas fa-trash-alt"></i> 清除已完成
+                    </button>
+                </div>
+                <div class="shopping-list" id="shoppingList">
+                    <!-- 动态生成 -->
+                </div>
+                <div class="empty-shopping-list" id="emptyShoppingList" style="display: none;">
+                    <div class="empty-icon">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <div class="empty-text">购物清单是空的</div>
+                    <div class="empty-hint">点击右上角的"+"按钮添加商品</div>
+                </div>
+            </div>
+
+            <!-- 底部操作栏 -->
+            <div class="purchase-actions">
+                <button class="btn-primary btn-block" onclick="openPurchasePlatforms()">
+                    <i class="fas fa-shopping-cart"></i> 一键购买
+                </button>
+                <button class="btn-secondary btn-block" onclick="openGroupPurchase()" style="margin-top: 10px;">
+                    <i class="fas fa-users"></i> 团购买菜
+                </button>
+            </div>
+        </section>
+
+        <!-- 智能推荐页面 -->
+        <section class="page" id="recommendPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="switchPage('homePage')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>AI智能推荐</h2>
+                <button class="icon-btn" onclick="refreshRecommendations()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <div class="recommend-filters">
+                <button class="filter-btn active">全部</button>
+                <button class="filter-btn">早餐</button>
+                <button class="filter-btn">午餐</button>
+                <button class="filter-btn">晚餐</button>
+                <button class="filter-btn">低卡</button>
+                <button class="filter-btn">高蛋白</button>
+            </div>
+
+            <div class="refresh-recommendations-bar">
+                <button class="btn-refresh-batch" onclick="refreshRecommendationsBatch()">
+                    <i class="fas fa-sync-alt"></i> 换一批
+                </button>
+            </div>
+
+            <div class="ai-recommendations" id="aiRecommendations">
+                <!-- 动态生成 -->
+            </div>
+        </section>
+
+        <!-- AI智能问答助手页面 -->
+        <section class="page" id="assistantPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="switchPage('homePage')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>AI智能助手</h2>
+                <button class="icon-btn" onclick="clearChat()" title="清空对话">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+
+            <!-- 聊天消息区域 -->
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-welcome">
+                    <div class="welcome-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>您好！我是AI膳食管家助手</h3>
+                    <p>我可以帮您解答关于膳食、营养、健康的各种问题</p>
+                    <div class="quick-questions">
+                        <div class="quick-question-title">常见问题：</div>
+                        <button class="quick-question-btn" onclick="askQuickQuestion('如何搭配营养均衡的一日三餐？')">
+                            <i class="fas fa-utensils"></i> 如何搭配营养均衡的一日三餐？
+                        </button>
+                        <button class="quick-question-btn" onclick="askQuickQuestion('减肥期间应该怎么吃？')">
+                            <i class="fas fa-weight"></i> 减肥期间应该怎么吃？
+                        </button>
+                        <button class="quick-question-btn" onclick="askQuickQuestion('哪些食物富含蛋白质？')">
+                            <i class="fas fa-drumstick-bite"></i> 哪些食物富含蛋白质？
+                        </button>
+                        <button class="quick-question-btn" onclick="askQuickQuestion('如何提高免疫力？')">
+                            <i class="fas fa-shield-alt"></i> 如何提高免疫力？
+                        </button>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- 消息将动态添加到这里 -->
+                </div>
+            </div>
+
+            <!-- 输入区域 -->
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input type="text" 
+                           class="chat-input" 
+                           id="chatInput" 
+                           placeholder="输入您的问题..."
+                           onkeypress="handleChatInputKeyPress(event)">
+                    <button class="chat-send-btn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="chat-suggestions" id="chatSuggestions">
+                    <!-- 智能建议将显示在这里 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 健康报告页面 -->
+        <section class="page" id="healthPage">
+            <div class="page-header">
+                <button class="back-btn" onclick="switchPage('homePage')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2>健康报告</h2>
+                <button class="icon-btn" onclick="generateNewReport()" title="生成新报告">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+
+            <div class="report-period-selector">
+                <div class="period-tabs">
+                    <button class="period-tab active" onclick="switchReportPeriod('week')" data-period="week">
+                        <i class="fas fa-calendar-week"></i> 本周
+                    </button>
+                    <button class="period-tab" onclick="switchReportPeriod('month')" data-period="month">
+                        <i class="fas fa-calendar-alt"></i> 本月
+                    </button>
+                    <button class="period-tab" onclick="switchReportPeriod('quarter')" data-period="quarter">
+                        <i class="fas fa-calendar"></i> 本季度
+                    </button>
+                </div>
+            </div>
+
+            <div class="health-report" id="healthReport">
+                <!-- 动态生成 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('homePage')">
+            <i class="fas fa-home"></i>
+            <span>首页</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('dietPage')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>膳食</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('shoppingPage')">
+            <i class="fas fa-shopping-basket"></i>
+            <span>购物</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('recommendPage')">
+            <i class="fas fa-robot"></i>
+            <span>推荐</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('healthPage')">
+            <i class="fas fa-chart-line"></i>
+            <span>健康</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('assistantPage')">
+            <i class="fas fa-comments"></i>
+            <span>助手</span>
+        </button>
+    </nav>
+
+    <!-- 添加菜品模态框 -->
+    <div class="modal" id="addMealModal">
+        <div class="modal-content modal-meal">
+            <div class="modal-header">
+                <h3><i class="fas fa-utensils"></i> 添加菜品</h3>
+                <button class="close-btn" onclick="closeModal('addMealModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="meal-form-section">
+                    <div class="section-title">选择时间</div>
+                    <div class="form-row">
+                        <div class="form-group form-group-half">
+                            <label><i class="fas fa-calendar"></i> 日期</label>
+                            <input type="date" class="form-input" id="mealDate">
+                        </div>
+                        <div class="form-group form-group-half">
+                            <label><i class="fas fa-clock"></i> 餐次</label>
+                            <div class="meal-type-buttons">
+                                <button class="meal-type-btn active" data-type="breakfast" onclick="selectMealType('breakfast')">
+                                    <i class="fas fa-sun"></i> 早餐
+                                </button>
+                                <button class="meal-type-btn" data-type="lunch" onclick="selectMealType('lunch')">
+                                    <i class="fas fa-sun"></i> 午餐
+                                </button>
+                                <button class="meal-type-btn" data-type="dinner" onclick="selectMealType('dinner')">
+                                    <i class="fas fa-moon"></i> 晚餐
+                                </button>
+                                <button class="meal-type-btn" data-type="snack" onclick="selectMealType('snack')">
+                                    <i class="fas fa-cookie"></i> 加餐
+                                </button>
+                            </div>
+                            <input type="hidden" id="mealType" value="breakfast">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-form-section">
+                    <div class="section-title">菜品信息</div>
+                    <div class="form-group">
+                        <label><i class="fas fa-utensils"></i> 菜品名称</label>
+                        <div class="meal-name-input-wrapper">
+                            <input type="text" class="form-input" id="mealName" placeholder="输入菜品名称或从推荐中选择">
+                            <button class="btn-select-recipe" onclick="showRecipeSelector()" title="从推荐中选择">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                        <div class="quick-meals" id="quickMeals">
+                            <div class="quick-meal-label">快捷选择：</div>
+                            <div class="quick-meal-tags">
+                                <span class="quick-meal-tag" onclick="setQuickMeal('燕麦粥 + 鸡蛋')">燕麦粥+鸡蛋</span>
+                                <span class="quick-meal-tag" onclick="setQuickMeal('番茄鸡蛋面')">番茄鸡蛋面</span>
+                                <span class="quick-meal-tag" onclick="setQuickMeal('清蒸鱼 + 青菜')">清蒸鱼+青菜</span>
+                                <span class="quick-meal-tag" onclick="setQuickMeal('白米饭')">白米饭</span>
+                                <span class="quick-meal-tag" onclick="setQuickMeal('水煮蛋')">水煮蛋</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group form-group-half">
+                            <label><i class="fas fa-weight"></i> 份量（克）</label>
+                            <input type="number" class="form-input" id="mealPortion" placeholder="例如：300" min="1">
+                        </div>
+                        <div class="form-group form-group-half">
+                            <label><i class="fas fa-info-circle"></i> 预估营养</label>
+                            <div class="nutrition-preview" id="nutritionPreview">
+                                <span class="preview-text">输入菜品后自动计算</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('addMealModal')">取消</button>
+                <button class="btn-primary" onclick="saveMeal()">
+                    <i class="fas fa-check"></i> 保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 推荐菜品选择器 -->
+    <div class="modal" id="recipeSelectorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-list"></i> 选择推荐菜品</h3>
+                <button class="close-btn" onclick="closeModal('recipeSelectorModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="recipe-selector-list" id="recipeSelectorList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加购物清单项模态框 -->
+    <div class="modal" id="addItemModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加购物项</h3>
+                <button class="close-btn" onclick="closeModal('addItemModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>物品名称</label>
+                    <input type="text" class="form-input" id="itemName" placeholder="输入物品名称">
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="text" class="form-input" id="itemQuantity" placeholder="例如：1斤、2个">
+                </div>
+                <div class="form-group">
+                    <label>优先级</label>
+                    <select class="form-input" id="itemPriority">
+                        <option value="high">高（急需）</option>
+                        <option value="medium" selected>中（一般）</option>
+                        <option value="low">低（不急）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('addItemModal')">取消</button>
+                <button class="btn-primary" onclick="saveShoppingItem()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息通知模态框 -->
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-bell"></i> 消息通知</h3>
+                <button class="close-btn" onclick="closeModal('notificationModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="notification-list" id="notificationList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人信息模态框 -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle"></i> 个人信息</h3>
+                <button class="close-btn" onclick="closeModal('profileModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-content">
+                    <div class="profile-avatar-section">
+                        <div class="profile-avatar-large">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <button class="btn-secondary btn-small" onclick="changeAvatar()">更换头像</button>
+                    </div>
+                    <div class="profile-info">
+                        <div class="form-group">
+                            <label>昵称</label>
+                            <input type="text" class="form-input" id="profileNickname" value="用户" placeholder="输入昵称">
+                        </div>
+                        <div class="form-group">
+                            <label>性别</label>
+                            <select class="form-input" id="profileGender">
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>年龄</label>
+                            <input type="number" class="form-input" id="profileAge" value="30" placeholder="输入年龄">
+                        </div>
+                        <div class="form-group">
+                            <label>身高 (cm)</label>
+                            <input type="number" class="form-input" id="profileHeight" value="170" placeholder="输入身高">
+                        </div>
+                        <div class="form-group">
+                            <label>体重 (kg)</label>
+                            <input type="number" class="form-input" id="profileWeight" value="65" placeholder="输入体重">
+                        </div>
+                        <div class="form-group">
+                            <label>健康目标</label>
+                            <select class="form-input" id="profileGoal">
+                                <option value="maintain">维持体重</option>
+                                <option value="lose">减脂</option>
+                                <option value="gain">增肌</option>
+                                <option value="health">健康饮食</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('profileModal')">取消</button>
+                <button class="btn-primary" onclick="saveProfile()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 团购买菜模态框 -->
+    <div class="modal" id="groupPurchaseModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-users"></i> 团购买菜</h3>
+                <button class="close-btn" onclick="closeModal('groupPurchaseModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="group-purchase-tabs">
+                    <button class="tab-btn active" onclick="switchGroupTab('join')">加入团购</button>
+                    <button class="tab-btn" onclick="switchGroupTab('create')">发起团购</button>
+                </div>
+                
+                <div class="tab-content active" id="joinGroupTab">
+                    <div class="group-list" id="groupList">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="createGroupTab">
+                    <div class="form-group">
+                        <label>团购名称</label>
+                        <input type="text" class="form-input" id="groupName" placeholder="例如：周末家庭聚餐">
+                    </div>
+                    <div class="form-group">
+                        <label>团购商品</label>
+                        <div class="group-items-selection">
+                            <div class="selected-items" id="selectedGroupItems">
+                                <!-- 动态生成 -->
+                            </div>
+                            <button class="btn-secondary" onclick="addGroupItem()">
+                                <i class="fas fa-plus"></i> 添加商品
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>截止时间</label>
+                        <input type="datetime-local" class="form-input" id="groupDeadline">
+                    </div>
+                    <div class="form-group">
+                        <label>参与人数上限</label>
+                        <input type="number" class="form-input" id="groupMaxMembers" value="10" min="2" max="50">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('groupPurchaseModal')">取消</button>
+                <button class="btn-primary" id="groupActionBtn" onclick="joinGroup()">加入团购</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="ai-diet-script.js"></script>
+</body>
+</html>
+
